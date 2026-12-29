@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <div class="page-head">
+    <div>
+      <h1>Prediction history</h1>
+      <p class="muted">{{ rows|length }} record{{ 's' if rows|length != 1 }}{{ ' found' if q or result }}</p>
+    </div>
+    <div class="samples">
+      <a class="btn outline sm" href="{{ url_for('export_csv', q=q, result=result) }}">Export to Excel (CSV)</a>
+      <a class="btn primary sm" href="{{ url_for('predict_page') }}">+ New prediction</a>
+    </div>
+  </div>
+
+  <form class="card filters" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by patient name, ID or phone">
+    <select name="result">
+      <option value="" {{ 'selected' if not result }}>All results</option>
+      <option value="1" {{ 'selected' if result=='1' }}>Disease likely</option>
+      <option value="0" {{ 'selected' if result=='0' }}>Disease unlikely</option>
+    </select>
+    <button class="btn primary sm" type="submit">Search</button>
+    {% if q or result %}<a class="small" href="{{ url_for('history') }}">Clear</a>{% endif %}
+  </form>
+
+  <div class="card">
+  {% if rows %}
+    <div class="table-wrap">
+    <table class="hist">
+      <thead><tr><th>#</th><th>Date & time</th><th>Patient</th><th>Age / Sex</th><th>Result</th><th>Avg. prob.</th><th>Votes</th><th>Doctor</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="muted">{{ r['id'] }}</td>
+          <td>{{ r['created_at'][:16] }}</td>
+          <td><b>{{ r['patient_name'] }}</b>{% if r['patient_code'] %}<br><span class="small muted">{{ r['patient_code'] }}</span>{% endif %}</td>
+          <td>{{ r['age']|num }} / {{ 'M' if r['sex']==1 else 'F' }}</td>
+          <td><span class="tag {{ 'bad' if r['result'] else 'good' }}">{{ 'Disease likely' if r['result'] else 'Unlikely' }}</span></td>
+          <td>{{ "%.0f"|format(r['avg_prob']*100) }}% <span class="small muted">{{ r['risk_level'] }}</span></td>
+          <td>{{ r['votes'] }}/3</td>
+          <td class="small">{{ r['doctor'] or '—' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('view_prediction', pid=r['id']) }}">View</a>
+            <a href="{{ url_for('report', pid=r['id']) }}" target="_blank">Report</a>
+            {% if user['role'] == 'admin' %}
+            <form method="post" action="{{ url_for('delete_prediction', pid=r['id']) }}" onsubmit="return confirm('Delete record #{{ r['id'] }}?')">
+              <button type="submit" class="link-danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <h3>No records yet</h3>
+      <p class="muted">{{ 'No records match your search.' if q or result else 'Predictions you make will be saved here.' }}</p>
+    </div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <div class="page-head">
+    <div><h1>Messages</h1><p class="muted">Sent through the Contact page.</p></div>
+    <a class="btn outline sm" href="{{ url_for('dashboard') }}">← Dashboard</a>
+  </div>
+  {% for m in rows %}
+  <div class="card msg {{ 'unread' if not m['is_read'] }}">
+    <div class="card-head">
+      <div><b>{{ m['name'] }}</b> <span class="muted small">&lt;{{ m['email'] }}&gt; · {{ m['created_at'][:16] }}</span>
+        {% if not m['is_read'] %}<span class="tag bad">New</span>{% endif %}</div>
+      <form method="post" action="{{ url_for('delete_message', mid=m['id']) }}" onsubmit="return confirm('Delete this message?')">
+        <button class="link-danger" type="submit">Delete</button>
+      </form>
+    </div>
+    {% if m['subject'] %}<p class="subj">{{ m['subject'] }}</p>{% endif %}
+    <p class="body">{{ m['message'] }}</p>
+  </div>
+  {% else %}
+  <div class="card empty"><h3>No messages yet</h3></div>
+  {% endfor %}
+</section>
+{% endblock %}

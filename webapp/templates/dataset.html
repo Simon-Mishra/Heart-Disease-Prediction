@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dataset{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>Dataset & exploratory analysis</h1>
+  <p class="muted">UCI Heart Disease dataset, Cleveland Clinic Foundation (Detrano et al., 1988) —
+    <a href="https://archive.ics.uci.edu/dataset/45/heart+disease" target="_blank">UCI Machine Learning Repository</a>.</p>
+
+  <div class="stats inline">
+    <div class="stat"><b>{{ stats.rows }}</b><span>patients</span></div>
+    <div class="stat"><b>{{ stats.features }}</b><span>input attributes</span></div>
+    <div class="stat"><b>{{ stats.healthy }}</b><span>no disease</span></div>
+    <div class="stat"><b>{{ stats.disease }}</b><span>with disease</span></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Attributes</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Column</th><th>Meaning</th><th>Values</th></tr></thead>
+        <tbody>
+        {% for col, name, desc in attributes %}
+          <tr><td><code>{{ col }}</code></td><td>{{ name }}</td><td class="muted">{{ desc }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Preprocessing steps</h3>
+      <ol class="notes">
+        <li>Loaded <code>processed.cleveland.data</code> (no header, missing values written as <code>?</code>).</li>
+        <li>Converted the original label <code>num</code> (0–4) to <code>target</code>: 0 = no disease, 1 = disease.</li>
+        <li>Filled 6 missing values (<code>ca</code>: 4, <code>thal</code>: 2) with the most frequent value.</li>
+        <li>Checked for duplicates (none) and outliers (kept — real patient values).</li>
+        <li>Split 80/20 with the same class ratio in both parts.</li>
+        <li>Inside the model pipeline: numeric columns scaled (StandardScaler), coded categories one-hot encoded.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Exploratory data analysis</h2>
+  <div class="fig-grid">
+    {% for file, (title, caption) in figures.items() %}
+    <figure class="card fig {{ 'wide' if file in wide_figures }}">
+      <a href="{{ url_for('figure', name=file) }}" target="_blank"><img src="{{ url_for('figure', name=file) }}" alt="{{ title }}"></a>
+      <figcaption><b>{{ title }}</b><span>{{ caption }}</span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

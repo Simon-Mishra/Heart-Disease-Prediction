@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CardioPredict{% endblock %} · Heart Disease Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/><path fill="#fff" d="M4 12h3.2l1.5-3 2.4 6 1.9-4 1 1H20v1.4h-4.6l-.8-.8-2.6 5.4-2.4-6-.8 1.4H4z"/></svg>
+        <span>Cardio<b>Predict</b></span>
+      </a>
+      <nav class="links">
+        {% if user %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'on' if active=='dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('predict_page') }}" class="{{ 'on' if active=='predict' }}">Predict</a>
+        <a href="{{ url_for('history') }}" class="{{ 'on' if active=='history' }}">History</a>
+        {% else %}
+        <a href="{{ url_for('home') }}" class="{{ 'on' if active=='home' }}">Home</a>
+        {% endif %}
+        <a href="{{ url_for('results_page') }}" class="{{ 'on' if active=='results' }}">Models</a>
+        <a href="{{ url_for('dataset_page') }}" class="{{ 'on' if active=='dataset' }}">Dataset</a>
+        <a href="{{ url_for('about_page') }}" class="{{ 'on' if active=='about' }}">About</a>
+        <a href="{{ url_for('contact') }}" class="{{ 'on' if active=='contact' }}">Contact</a>
+        {% if user %}
+        <form method="post" action="{{ url_for('logout') }}" class="userbox">
+          <span class="avatar-sm">{{ user['full_name'][0]|upper }}</span>
+          <span class="uname">{{ user['full_name'] }}{% if user['role']=='admin' %} <em>admin</em>{% endif %}</span>
+          <button type="submit" class="logout">Log out</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="login-btn">Log in</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="wrap flashes">
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>Heart Disease Prediction Using Machine Learning · SVM, Random Forest & Logistic Regression</span>
+      <span><a href="{{ url_for('contact') }}">Contact</a> · For academic purposes only — not a medical diagnosis.</span>
+    </div>
+  </footer>
+</body>
+</html>

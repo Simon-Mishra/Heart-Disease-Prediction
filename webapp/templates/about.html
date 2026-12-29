@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>About the project</h1>
+  <p class="text">This project compares three supervised machine learning algorithms for
+    predicting heart disease from clinical data, and makes the trained models available
+    through this web application.</p>
+
+  <h2>Team</h2>
+  <div class="team">
+    {% for t in team %}
+    <div class="card member">
+      <div class="avatar">{{ t.name[0] }}</div>
+      <h3>{{ t.name }}</h3>
+      <p class="role">{{ t.role }}</p>
+      <ul>{% for w in t.work %}<li>{{ w }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Algorithms</h2>
+  <div class="steps three">
+    <div class="step"><span style="background:#2a78d6">SVM</span><h3>Support Vector Machine</h3><p>Finds the boundary with the widest margin between the two classes. The RBF kernel lets it draw curved boundaries.</p></div>
+    <div class="step"><span style="background:#eb6834">RF</span><h3>Random Forest</h3><p>An ensemble of decision trees, each trained on a random sample of patients and features. The majority vote is the prediction.</p></div>
+    <div class="step"><span style="background:#1baf7a">LR</span><h3>Logistic Regression</h3><p>A linear model that converts a weighted sum of the inputs into a probability with the sigmoid function.</p></div>
+  </div>
+
+  <h2>Technology stack</h2>
+  <div class="pill-row big">
+    <span class="pill">Python</span><span class="pill">Pandas</span><span class="pill">NumPy</span>
+    <span class="pill">Scikit-learn</span><span class="pill">Matplotlib</span><span class="pill">Seaborn</span>
+    <span class="pill">Flask</span><span class="pill">HTML / CSS</span>
+  </div>
+</section>
+{% endblock %}

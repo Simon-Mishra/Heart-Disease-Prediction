@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="muted">Welcome back, {{ user['full_name'] }}.</p>
+    </div>
+    <div class="samples">
+      {% if user['role'] == 'admin' %}
+      <a class="btn outline sm" href="{{ url_for('users') }}">Users</a>
+      <a class="btn outline sm" href="{{ url_for('messages') }}">Messages{% if unread %} <span class="count">{{ unread }}</span>{% endif %}</a>
+      {% endif %}
+      <a class="btn primary sm" href="{{ url_for('predict_page') }}">+ New prediction</a>
+    </div>
+  </div>
+
+  <div class="stats inline">
+    <div class="stat"><b>{{ stats.total }}</b><span>total predictions</span></div>
+    <div class="stat"><b class="red">{{ stats.disease }}</b><span>heart disease likely</span></div>
+    <div class="stat"><b class="green">{{ stats.healthy }}</b><span>heart disease unlikely</span></div>
+    <div class="stat"><b>{{ stats.today }}</b><span>predictions today</span></div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h3>Predictions in the last 14 days</h3>
+      <div class="daychart">
+        {% for d in days %}
+        <div class="day" title="{{ d.label }}: {{ d.n }} prediction(s), {{ d.pos }} disease likely">
+          <div class="col">
+            {% if d.n %}<span class="val">{{ d.n }}</span>{% endif %}
+            <div class="seg neg" style="height: {{ (d.neg / peak * 100)|round(1) }}%"></div>
+            <div class="seg pos" style="height: {{ (d.pos / peak * 100)|round(1) }}%"></div>
+          </div>
+          <span class="lbl">{{ d.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="legend"><span><i class="dot" style="background:#d1344b"></i>Disease likely</span><span><i class="dot" style="background:#3bb273"></i>Disease unlikely</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Risk level distribution</h3>
+      {% set t = stats.total or 1 %}
+      {% set lo = stats.levels.Low / t * 100 %}{% set mo = stats.levels.Moderate / t * 100 %}
+      <div class="donut-wrap">
+        <div class="donut" style="background: {% if stats.total %}conic-gradient(#3bb273 0 {{ lo }}%, #f2b134 {{ lo }}% {{ lo + mo }}%, #d1344b {{ lo + mo }}% 100%){% else %}#edf0f4{% endif %}">
+          <div><b>{{ stats.total }}</b><span>patients</span></div>
+        </div>
+        <ul class="donut-legend">
+          <li><i class="dot" style="background:#3bb273"></i>Low risk <b>{{ stats.levels.Low }}</b></li>
+          <li><i class="dot" style="background:#f2b134"></i>Moderate risk <b>{{ stats.levels.Moderate }}</b></li>
+          <li><i class="dot" style="background:#d1344b"></i>High risk <b>{{ stats.levels.High }}</b></li>
+        </ul>
+      </div>
+      <p class="small muted">Low &lt; 40% · Moderate 40–70% · High ≥ 70% average probability.
+        {% if stats.total %}All 3 models agreed on {{ stats.agree }} of {{ stats.total }} patients.{% endif %}</p>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-head"><h3>Recent predictions</h3><a class="small" href="{{ url_for('history') }}">View all →</a></div>
+      {% if recent %}
+      <table class="hist">
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><b>{{ r['patient_name'] }}</b><br><span class="small muted">{{ r['created_at'][:16] }}</span></td>
+            <td><span class="tag {{ 'bad' if r['result'] else 'good' }}">{{ 'Disease likely' if r['result'] else 'Unlikely' }}</span></td>
+            <td>{{ "%.0f"|format(r['avg_prob']*100) }}%</td>
+            <td class="actions"><a href="{{ url_for('view_prediction', pid=r['id']) }}">View</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No predictions yet. <a href="{{ url_for('predict_page') }}">Make the first one →</a></p>
+      {% endif %}
+    </div>
+    <div class="card model-mini">
+      <h3>Models in use</h3>
+      <p class="small muted">Best on test set</p>
+      <p class="big-sm">{{ best }} · {{ "%.1f"|format(best_acc*100) }}%</p>
+      <ul class="notes">
+        <li>Support Vector Machine (RBF kernel)</li>
+        <li>Random Forest (ensemble of decision trees)</li>
+        <li>Logistic Regression</li>
+      </ul>
+      <p class="small muted">Final result = majority vote of the three models.</p>
+      <a class="small" href="{{ url_for('results_page') }}">See full comparison →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

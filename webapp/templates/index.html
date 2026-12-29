@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Machine Learning · Healthcare</p>
+      <h1>Heart Disease Prediction Using Machine Learning</h1>
+      <p class="lead">Enter a patient's clinical measurements and get an instant risk
+        assessment from three trained machine learning models — Support Vector Machine,
+        Random Forest and Logistic Regression.</p>
+      <div class="cta">
+        <a class="btn primary" href="{{ url_for('predict_page') }}">Check heart disease risk</a>
+        <a class="btn ghost" href="{{ url_for('results_page') }}">View model comparison</a>
+        {% if not user %}<a class="btn ghost" href="{{ url_for('login') }}">Doctor log in</a>{% endif %}
+      </div>
+    </div>
+    <div class="hero-card">
+      <p class="muted small">Best performing model</p>
+      <p class="hero-model">{{ best }}</p>
+      <p class="hero-num">{{ "%.1f"|format(best_acc*100) }}<span>%</span></p>
+      <p class="muted small">accuracy on unseen test patients</p>
+      <div class="pill-row">
+        {% for m in models %}<span class="pill"><i style="background:{{ colors[m] }}"></i>{{ m }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap stats">
+  <div class="stat"><b>{{ stats.rows }}</b><span>real patient records</span></div>
+  <div class="stat"><b>{{ stats.features }}</b><span>clinical attributes</span></div>
+  <div class="stat"><b>3</b><span>ML algorithms compared</span></div>
+  <div class="stat"><b>UCI</b><span>Cleveland Clinic dataset</span></div>
+</section>
+
+<section class="wrap section">
+  <h2>Problem statement</h2>
+  <p class="text">Heart disease is one of the leading causes of death worldwide. Diagnosis
+    usually depends on several tests interpreted by a specialist. This project studies whether
+    supervised machine learning can learn patterns from routine clinical measurements and
+    flag patients who are likely to have heart disease, so they can be prioritised for
+    further examination.</p>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><span>1</span><h3>Data collection</h3><p>UCI Heart Disease dataset — 303 patients, 13 attributes and a diagnosis label.</p></div>
+    <div class="step"><span>2</span><h3>Preprocessing & EDA</h3><p>Missing values handled, label converted to 0/1, features explored, scaled and encoded.</p></div>
+    <div class="step"><span>3</span><h3>Model training</h3><p>SVM, Random Forest and Logistic Regression tuned with 5-fold cross-validation.</p></div>
+    <div class="step"><span>4</span><h3>Evaluation</h3><p>Accuracy, precision, recall, F1-score, ROC-AUC and confusion matrices compared.</p></div>
+    <div class="step"><span>5</span><h3>Prediction</h3><p>All three models predict a new patient; the final answer is the majority vote.</p></div>
+  </div>
+</section>
+{% endblock %}

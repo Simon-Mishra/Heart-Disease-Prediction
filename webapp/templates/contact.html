@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <div class="two-col">
+    <div>
+      <h1>Contact us</h1>
+      <p class="text">Have a question about the project, the dataset or the models? Send us a message
+        and the team will get back to you.</p>
+      <div class="card info">
+        <p><b>Project</b><br>Heart Disease Prediction Using Machine Learning</p>
+        <p><b>Team</b><br>Simon · Shreya · Vaishnavi</p>
+        <p><b>Algorithms</b><br>SVM · Random Forest · Logistic Regression</p>
+      </div>
+    </div>
+    <form method="post" class="card form">
+      <div class="fields one">
+        <label class="field"><span>Your name</span><input name="name" value="{{ form.name }}" maxlength="80" required></label>
+        <label class="field"><span>Email</span><input type="email" name="email" value="{{ form.email }}" maxlength="120" required></label>
+        <label class="field"><span>Subject <em>optional</em></span><input name="subject" value="{{ form.subject }}" maxlength="120"></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="6" maxlength="2000" required>{{ form.message }}</textarea></label>
+      </div>
+      <button class="btn primary full" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

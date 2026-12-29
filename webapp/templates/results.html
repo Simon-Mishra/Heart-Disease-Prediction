@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Model Comparison{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>Model comparison & results</h1>
+  <p class="muted">All models were trained on 242 patients and tested on 61 unseen patients (80/20 stratified split).</p>
+
+  <div class="model-cards">
+    {% for m in models %}
+    <div class="card model-card {{ 'best' if m == best }}" style="--c: {{ colors[m] }}">
+      {% if m == best %}<span class="badge">Best on test set</span>{% endif %}
+      <h3><i class="dot" style="background:{{ colors[m] }}"></i>{{ m }}</h3>
+      <p class="big">{{ "%.1f"|format(results[m].accuracy*100) }}<span>%</span></p>
+      <p class="muted small">accuracy</p>
+      <div class="mini">
+        <div><b>{{ "%.1f"|format(results[m].recall*100) }}%</b><span>Recall</span></div>
+        <div><b>{{ "%.1f"|format(results[m].f1_score*100) }}%</b><span>F1</span></div>
+        <div><b>{{ "%.3f"|format(results[m].roc_auc) }}</b><span>AUC</span></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Evaluation metrics (test set)</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th>{% for k, label in metrics %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for m in models %}
+        <tr><td><i class="dot" style="background:{{ colors[m] }}"></i>{{ m }}</td>
+        {% for k, label in metrics %}
+          <td class="{{ 'top' if best_per_metric[k] == m }}">{{ "%.2f"|format(results[m][k]*100) }}%</td>
+        {% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="small muted">Highlighted = best value for that metric.</p>
+  </div>
+
+  <h2>Confusion matrix analysis</h2>
+  <div class="cm-grid">
+    {% for m in models %}{% set c = cms[m] %}
+    <div class="card">
+      <h3><i class="dot" style="background:{{ colors[m] }}"></i>{{ m }}</h3>
+      <div class="cm">
+        <div class="cm-cell ok"><b>{{ c.tn }}</b><span>True negative</span></div>
+        <div class="cm-cell warn"><b>{{ c.fp }}</b><span>False positive</span></div>
+        <div class="cm-cell bad"><b>{{ c.fn }}</b><span>False negative</span></div>
+        <div class="cm-cell ok"><b>{{ c.tp }}</b><span>True positive</span></div>
+      </div>
+      <p class="small">Sensitivity <b>{{ "%.1f"|format(c.sens*100) }}%</b> · Specificity <b>{{ "%.1f"|format(c.spec*100) }}%</b></p>
+      <p class="small muted">{{ c.fn }} sick patient{{ 's' if c.fn != 1 }} missed, {{ c.fp }} healthy patient{{ 's' if c.fp != 1 }} flagged.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if cv %}
+  <div class="card">
+    <h3>Cross-validation check (repeated 10-fold, 30 runs on all 303 patients)</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Mean accuracy</th><th>Std. deviation</th><th>Mean F1</th><th>Mean recall</th></tr></thead>
+      <tbody>
+      {% for m in models %}
+        <tr><td><i class="dot" style="background:{{ colors[m] }}"></i>{{ m }}</td>
+          <td class="{{ 'top' if m == best_cv }}">{{ "%.2f"|format(cv[m].accuracy.mean*100) }}%</td>
+          <td>± {{ "%.2f"|format(cv[m].accuracy.std*100) }}%</td>
+          <td>{{ "%.2f"|format(cv[m].f1.mean*100) }}%</td>
+          <td>{{ "%.2f"|format(cv[m].recall.mean*100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card conclusion">
+    <h3>Conclusion</h3>
+    <ul>
+      <li><b>{{ best }}</b> achieved the best results on the test set:
+        {{ "%.1f"|format(results[best].accuracy*100) }}% accuracy and
+        {{ "%.1f"|format(results[best].recall*100) }}% recall, missing the fewest sick patients.</li>
+      {% if cv and best_cv != best %}
+      <li>In cross-validation <b>{{ best_cv }}</b> was slightly ahead, and all three models were within a few
+        percent of each other — the differences are within normal variation for a 303-patient dataset.</li>
+      {% endif %}
+      <li>All three models reach ROC-AUC above 0.94, so each separates patients with and without disease well.</li>
+      {% if importance %}<li>Most important attributes: {% for f, v in importance %}<b>{{ f }}</b>{{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
+    </ul>
+    <h3>Limitations & future scope</h3>
+    <ul>
+      <li>Small dataset (303 patients, 61 in the test set) from a single hospital, collected in 1988.</li>
+      <li>Future work: larger multi-hospital data, more algorithms (XGBoost, neural networks),
+        explainable AI (SHAP), and integration with wearable / ECG devices.</li>
+    </ul>
+  </div>
+
+  <h2>Graphs</h2>
+  <div class="fig-grid">
+    {% for file, (title, caption) in figures.items() %}
+    <figure class="card fig {{ 'wide' if file in wide_figures }}">
+      <a href="{{ url_for('figure', name=file) }}" target="_blank"><img src="{{ url_for('figure', name=file) }}" alt="{{ title }}"></a>
+      <figcaption><b>{{ title }}</b><span>{{ caption }}</span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

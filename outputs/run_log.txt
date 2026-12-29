@@ -1,0 +1,265 @@
+
+########## PART 1: PREPROCESSING & EDA ##########
+
+Original label 'num' (0 = no disease, 1-4 = disease severity):
+num
+0    164
+1     55
+2     36
+3     35
+4     13
+Converted to target: 0 = no disease, 1 = disease (num 1-4)
+
+============================================================
+STEP 1: DATASET DESCRIPTION
+============================================================
+Rows: 303   Columns: 14
+
+  age       - Age in years
+  trestbps  - Resting blood pressure (mm Hg)
+  chol      - Serum cholesterol (mg/dl)
+  thalach   - Maximum heart rate achieved
+  oldpeak   - ST depression induced by exercise
+  cp        - Chest pain type (1 = typical angina, 2 = atypical, 3 = non-anginal, 4 = asymptomatic)
+  restecg   - Resting ECG result (0-2)
+  slope     - Slope of peak exercise ST segment (1 = up, 2 = flat, 3 = down)
+  ca        - Number of major vessels coloured by fluoroscopy (0-3)
+  thal      - Thalassemia (3 = normal, 6 = fixed defect, 7 = reversible defect)
+  sex       - Sex (1 = male, 0 = female)
+  fbs       - Fasting blood sugar > 120 mg/dl (1 = yes, 0 = no)
+  exang     - Exercise-induced angina (1 = yes, 0 = no)
+  target    - Heart disease (1 = present, 0 = absent)
+
+First 5 records:
+    age  trestbps   chol  thalach  oldpeak   cp  restecg  slope   ca  thal  sex  fbs  exang  target
+0  63.0     145.0  233.0    150.0      2.3  1.0      2.0    3.0  0.0   6.0  1.0  1.0    0.0       0
+1  67.0     160.0  286.0    108.0      1.5  4.0      2.0    2.0  3.0   3.0  1.0  0.0    1.0       1
+2  67.0     120.0  229.0    129.0      2.6  4.0      2.0    2.0  2.0   7.0  1.0  0.0    1.0       1
+3  37.0     130.0  250.0    187.0      3.5  3.0      0.0    3.0  0.0   3.0  1.0  0.0    0.0       0
+4  41.0     130.0  204.0    172.0      1.4  2.0      2.0    1.0  0.0   3.0  0.0  0.0    0.0       0
+
+Statistical summary:
+          age  trestbps    chol  thalach  oldpeak      cp  restecg   slope      ca    thal     sex     fbs   exang  target
+count  303.00    303.00  303.00   303.00   303.00  303.00   303.00  303.00  299.00  301.00  303.00  303.00  303.00  303.00
+mean    54.44    131.69  246.69   149.61     1.04    3.16     0.99    1.60    0.67    4.73    0.68    0.15    0.33    0.46
+std      9.04     17.60   51.78    22.88     1.16    0.96     0.99    0.62    0.94    1.94    0.47    0.36    0.47    0.50
+min     29.00     94.00  126.00    71.00     0.00    1.00     0.00    1.00    0.00    3.00    0.00    0.00    0.00    0.00
+25%     48.00    120.00  211.00   133.50     0.00    3.00     0.00    1.00    0.00    3.00    0.00    0.00    0.00    0.00
+50%     56.00    130.00  241.00   153.00     0.80    3.00     1.00    2.00    0.00    3.00    1.00    0.00    0.00    0.00
+75%     61.00    140.00  275.00   166.00     1.60    4.00     2.00    2.00    1.00    7.00    1.00    0.00    1.00    1.00
+max     77.00    200.00  564.00   202.00     6.20    4.00     2.00    3.00    3.00    7.00    1.00    1.00    1.00    1.00
+
+============================================================
+STEP 2: DATA CLEANING
+============================================================
+Missing values per column ('?' in the original file):
+ca      4
+thal    2
+
+Duplicate records removed: 0
+Final dataset shape: (303, 14)
+
+Outliers (IQR rule) - kept, because they are real patient values:
+  age       0
+  trestbps  9
+  chol      5
+  thalach   1
+  oldpeak   5
+
+============================================================
+STEP 3: EXPLORATORY DATA ANALYSIS
+============================================================
+Class balance -> No disease: 164, Disease: 139
+
+Features most correlated with heart disease:
+thal        0.522
+ca          0.460
+exang       0.432
+oldpeak     0.425
+thalach    -0.417
+cp          0.414
+slope       0.339
+sex         0.277
+age         0.223
+restecg     0.169
+trestbps    0.151
+chol        0.085
+fbs         0.025
+
+EDA graphs saved in: /home/claude/heart_disease_project/outputs/figures
+
+Clean dataset saved to: /home/claude/heart_disease_project/data/heart_clean.csv
+Scaling and encoding are done inside the model pipeline in Part 2, after the train/test split, so no test information leaks into training.
+
+########## PART 2: MODEL TRAINING ##########
+
+============================================================
+TRAIN / TEST SPLIT
+============================================================
+Training samples: 242   Testing samples: 61
+
+============================================================
+TRAINING: SVM
+============================================================
+Best parameters: {'clf__estimator__C': 10, 'clf__estimator__gamma': 0.01, 'clf__estimator__kernel': 'rbf'}
+Mean CV F1 on training data: 0.8155
+Accuracy : 0.8689
+Precision: 0.8125
+Recall   : 0.9286
+F1-score : 0.8667
+ROC-AUC  : 0.9535
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[27  6]
+ [ 2 26]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+  No disease       0.93      0.82      0.87        33
+     Disease       0.81      0.93      0.87        28
+
+    accuracy                           0.87        61
+   macro avg       0.87      0.87      0.87        61
+weighted avg       0.88      0.87      0.87        61
+
+
+============================================================
+TRAINING: Random Forest
+============================================================
+Best parameters: {'clf__max_depth': None, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 100}
+Mean CV F1 on training data: 0.8111
+Accuracy : 0.9180
+Precision: 0.8710
+Recall   : 0.9643
+F1-score : 0.9153
+ROC-AUC  : 0.9475
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[29  4]
+ [ 1 27]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+  No disease       0.97      0.88      0.92        33
+     Disease       0.87      0.96      0.92        28
+
+    accuracy                           0.92        61
+   macro avg       0.92      0.92      0.92        61
+weighted avg       0.92      0.92      0.92        61
+
+
+============================================================
+TRAINING: Logistic Regression
+============================================================
+Best parameters: {'clf__C': 10}
+Mean CV F1 on training data: 0.8363
+Accuracy : 0.8689
+Precision: 0.8333
+Recall   : 0.8929
+F1-score : 0.8621
+ROC-AUC  : 0.9621
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[28  5]
+ [ 3 25]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+  No disease       0.90      0.85      0.88        33
+     Disease       0.83      0.89      0.86        28
+
+    accuracy                           0.87        61
+   macro avg       0.87      0.87      0.87        61
+weighted avg       0.87      0.87      0.87        61
+
+
+Models saved in: /home/claude/heart_disease_project/outputs/models
+Results saved to: /home/claude/heart_disease_project/outputs/results.json
+
+########## PART 3: COMPARISON & RESULTS ##########
+
+======================================================================
+PERFORMANCE COMPARISON ON TEST DATA
+======================================================================
+                    Accuracy Precision   Recall F1-score  ROC-AUC
+SVM                  86.89 %   81.25 %  92.86 %  86.67 %  95.35 %
+Random Forest         91.8 %    87.1 %  96.43 %  91.53 %  94.75 %
+Logistic Regression  86.89 %   83.33 %  89.29 %  86.21 %  96.21 %
+
+======================================================================
+CONFUSION MATRIX ANALYSIS
+======================================================================
+
+SVM
+  Correct predictions : 53 of 61
+  True Positives  (disease found correctly)     : 26
+  True Negatives  (healthy found correctly)     : 27
+  False Positives (healthy flagged as disease)  : 6
+  False Negatives (disease MISSED - most risky)  : 2
+  Sensitivity (recall) : 92.86 %
+  Specificity          : 81.82 %
+
+Random Forest
+  Correct predictions : 56 of 61
+  True Positives  (disease found correctly)     : 27
+  True Negatives  (healthy found correctly)     : 29
+  False Positives (healthy flagged as disease)  : 4
+  False Negatives (disease MISSED - most risky)  : 1
+  Sensitivity (recall) : 96.43 %
+  Specificity          : 87.88 %
+
+Logistic Regression
+  Correct predictions : 53 of 61
+  True Positives  (disease found correctly)     : 25
+  True Negatives  (healthy found correctly)     : 28
+  False Positives (healthy flagged as disease)  : 5
+  False Negatives (disease MISSED - most risky)  : 3
+  Sensitivity (recall) : 89.29 %
+  Specificity          : 84.85 %
+
+======================================================================
+REPEATED 10-FOLD CROSS-VALIDATION (3 repeats = 30 runs per model)
+======================================================================
+SVM                  Accuracy  84.68 +/- 6.30 %   F1  82.37 %   Recall  78.70 %
+Random Forest        Accuracy  82.48 +/- 6.41 %   F1  80.26 %   Recall  78.21 %
+Logistic Regression  Accuracy  84.13 +/- 7.29 %   F1  81.75 %   Recall  78.44 %
+
+Top 5 most important features (Random Forest):
+  thal      16.19 %
+  ca        12.10 %
+  cp        12.08 %
+  thalach   11.14 %
+  oldpeak   8.89 %
+
+======================================================================
+RANKING (by F1-score, then Recall)
+======================================================================
+  1. Random Forest        F1 91.53 %   Recall 96.43 %
+  2. SVM                  F1 86.67 %   Recall 92.86 %
+  3. Logistic Regression  F1 86.21 %   Recall 89.29 %
+
+HEART DISEASE PREDICTION - RESULTS SUMMARY
+============================================================
+
+Test-set performance (%):
+                     Accuracy  Precision  Recall  F1-score  ROC-AUC
+SVM                     86.89      81.25   92.86     86.67    95.35
+Random Forest           91.80      87.10   96.43     91.53    94.75
+Logistic Regression     86.89      83.33   89.29     86.21    96.21
+
+Repeated 10-fold cross-validation accuracy (mean +/- std):
+  SVM                  84.68 +/- 6.30 %
+  Random Forest        82.48 +/- 6.41 %
+  Logistic Regression  84.13 +/- 7.29 %
+
+Best model on the test set: Random Forest
+Best model in cross-validation (F1): SVM
+The two evaluations disagree, so the models perform very similarly; the difference is within normal variation.
+Accuracy gap between best and worst model: 4.92 percentage points.
+
+Most important features (Random Forest): thal, ca, cp, thalach, oldpeak
+
+Comparison graphs saved in: /home/claude/heart_disease_project/outputs/figures
+
+Done. Open the outputs/ folder for graphs and results.
+To try the user interface: python app_ui.py
